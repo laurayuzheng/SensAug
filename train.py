@@ -336,8 +336,9 @@ def build_config(args):
         cfg.val_cfg.sa_curve_path = "sensaug/testing/test_levels_voc.json"
         cfg.val_cfg.uniform = args.uniform
         # cfg.val_cfg.uniform = False
-        cfg.val_cfg.descending_MA = args.descending_MA  # defaults to False
-        # cfg.val_cfg.descending_MA = False # NOTE: False --> severe augmentations prioritized in pdf
+        # False (the default, and what all reported results use) weights the
+        # highest-mIoU levels most heavily; True flips it. See README.
+        cfg.val_cfg.descending_MA = args.descending_MA
         cfg.val_cfg.remove_H = args.no_inv_aug
         cfg.val_cfg.warmup_rounds = 0 if args.no_warmup else 4
         cfg.val_cfg.random_aug = args.random_aug
@@ -491,9 +492,12 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--descending-MA",
+        "--descending_MA",
         action="store_true",
         default=False,
-        help="whether to prioritize less severe augmentations",
+        help="weight the lowest-mIoU (worst-performing) augmentation levels most "
+        "heavily when sampling. Default (unset) weights the highest-mIoU levels "
+        "most heavily, which is what all reported results use.",
     )
     parser.add_argument(
         "--uniform", action="store_true", default=False, help="use uniform augmentation"
