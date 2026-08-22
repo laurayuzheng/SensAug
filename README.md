@@ -2,8 +2,7 @@
 
 If you have any questions, please contact Laura Zheng at ```yu.laura.zheng@gmail.com```. Thank you!
 
-## [August 21, 2026] Correction: direction of the augmentation sampling weights
-
+**[August 21, 2026] Correction: direction of the augmentation sampling weights.**
 The Beta-Binomial weighting in [```sensaug/loops.py```](sensaug/loops.py) samples the augmentation levels with the **highest** mIoU most frequently. `betabinom.pmf(i, n, 0.75, 1.0)` decreases monotonically in `i`, and levels are ranked by decreasing mIoU under the default settings, so rank 0, the best-performing level, receives the largest sampling weight.
 
 This matches Algorithm 1 of the paper, which specifies sorting on descending metrics and then applying `BetaBinom(idx(f), 0.75, 1.0)`, and it is the behavior behind every reported result. The caption of Figure 1, however, states the opposite: that "worse-performing levels are given higher probability of being sampled." That sentence is a leftover from an earlier version of this work in which the weighting function was a Beta-Binomial CDF instead of a PMF; the CDF increases in `i`, so the description was accurate at the time and was not updated when the implementation changed. **The Figure 1 caption is incorrect, but Algorithm 1 and the code are correct and canonical.**
