@@ -2,6 +2,18 @@
 
 If you have any questions, please contact Laura Zheng at ```lyzheng@umd.edu```. Thank you!
 
+## Errata: direction of the augmentation sampling weights
+
+The Beta-Binomial weighting in [```sensaug/loops.py```](sensaug/loops.py) samples the augmentation levels with the **highest** mIoU most frequently. `betabinom.pmf(i, n, 0.75, 1.0)` decreases monotonically in `i`, and levels are ranked by decreasing mIoU under the default settings, so rank 0 — the best-performing level — receives the largest sampling weight.
+
+This matches Algorithm 1 of the paper, which specifies sorting on descending metrics and then applying `BetaBinom(idx(f), 0.75, 1.0)`, and it is the behavior behind every reported result. The caption of Figure 1, however, states the opposite: that "worse-performing levels are given higher probability of being sampled." That sentence is a leftover from an earlier version of this work in which the weighting function was a Beta-Binomial CDF instead of a PMF; the CDF increases in `i`, so the description was accurate at the time and was not updated when the implementation changed. **The Figure 1 caption is incorrect. Algorithm 1 and the code are authoritative.** An erratum for the paper is in preparation.
+
+To weight the worst-performing levels most heavily instead — the behavior the Figure 1 caption describes — pass ```--descending-MA``` to [```train.py```](train.py). No reported result uses this setting, and the two directions have not been compared experimentally.
+
+One related implementation detail, left as-is so that published numbers remain reproducible: the Beta-Binomial is evaluated with `n = len(levels)` while the rank `i` only ranges over `0..len(levels)-1`, so the mass of the final bin is never assigned to a perturbation and instead falls through to the `("none", 0)` entry. The probability of drawing a clean, un-augmented sample is therefore somewhat higher than `1 / (num_perturbations + 1)`.
+
+Thanks to **Abir Modak** for finding and reporting this discrepancy.
+
 ## Getting Started 
 
 ### Environment Setup (Conda) 

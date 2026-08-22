@@ -570,6 +570,8 @@ class RobustValLoop(ValLoop):
 
         # process miou_record into a probability density function
         pdf_dict = {}
+        # see generate_pdf_new for the weighting direction; identical here, except
+        # that levels are ranked across all augmentation types rather than within one.
         reverse = not self.descending_MA
 
         all_mious = {}
@@ -625,7 +627,11 @@ class RobustValLoop(ValLoop):
             def lambda_bb(x):
                 return betabinom.pmf(x, len(levels), 0.75, 1.0)
 
-            # iterate through order of decreasing miou
+            # betabinom.pmf with a=0.75 decreases monotonically in x, so whichever
+            # level comes first below is sampled most often. descending_MA=False
+            # (the default) orders levels by decreasing mIoU, so the levels the
+            # model handles best are weighted highest; set it to sample the
+            # worst-performing levels highest instead.
             reverse = not self.descending_MA
             for i, (level, _) in enumerate(
                 sorted(levels.items(), key=lambda x: x[1], reverse=reverse)
